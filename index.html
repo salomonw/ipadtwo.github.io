@@ -2,339 +2,203 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Word Clock</title>
+<title>Flip Clock</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Word Clock">
+<meta name="apple-mobile-web-app-title" content="Flip">
 <style>
   html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    background: #000;
-    overflow: hidden;
-    -webkit-text-size-adjust: none;
-    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-touch-callout: none;
-    cursor: pointer;
-  }
-
-  #wrap {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: -webkit-box;
-    display: -webkit-flex;
-    display: flex;
-    -webkit-flex-direction: column;
-    flex-direction: column;
-    -webkit-align-items: center;
-    align-items: center;
-    -webkit-justify-content: center;
-    justify-content: center;
-    -webkit-transition: opacity 1s;
-    transition: opacity 1s;
-    opacity: 1;
-  }
-
-  #wrap.night { opacity: 0.5; }
-
-  .row {
-    display: -webkit-box;
-    display: -webkit-flex;
-    display: flex;
-    -webkit-flex-direction: row;
-    flex-direction: row;
-  }
-
-  .cell {
-    display: -webkit-box;
-    display: -webkit-flex;
-    display: flex;
-    -webkit-align-items: center;
-    align-items: center;
-    -webkit-justify-content: center;
-    justify-content: center;
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #000; overflow: hidden;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-weight: 700;
-    color: #2e2e2e;
-    -webkit-transition: color 0.6s;
-    transition: color 0.6s;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: rgba(0,0,0,0);
   }
-
-  #dots {
-    display: -webkit-box;
-    display: -webkit-flex;
-    display: flex;
-    -webkit-flex-direction: row;
-    flex-direction: row;
-    -webkit-justify-content: center;
-    justify-content: center;
+  #wrap {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    display: -webkit-box; display: -webkit-flex; display: flex;
+    -webkit-flex-direction: column; flex-direction: column;
+    -webkit-align-items: center; align-items: center;
+    -webkit-justify-content: center; justify-content: center;
   }
-
-  .dot {
-    background: #2e2e2e;
-    border-radius: 50%;
-    -webkit-transition: background 0.6s;
-    transition: background 0.6s;
+  #cards {
+    display: -webkit-box; display: -webkit-flex; display: flex;
+    -webkit-flex-direction: row; flex-direction: row;
   }
-
-  /* Color themes: tap the screen to cycle */
-  body.t0 .cell.lit, body.t0 .dot.lit { color: #ffffff; background-color: transparent; }
-  body.t0 .dot.lit { background: #ffffff; }
-  body.t1 .cell.lit { color: #ffb000; }
-  body.t1 .dot.lit { background: #ffb000; }
-  body.t2 .cell.lit { color: #33ff66; }
-  body.t2 .dot.lit { background: #33ff66; }
-  body.t3 .cell.lit { color: #4dc3ff; }
-  body.t3 .dot.lit { background: #4dc3ff; }
+  .card {
+    position: relative;
+    -webkit-perspective: 900px; perspective: 900px;
+  }
+  .half, .flap {
+    position: absolute; left: 0; width: 100%; height: 50%;
+    overflow: hidden; background: #1c1c1c;
+    -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  }
+  .half span, .flap span {
+    position: absolute; left: 0; width: 100%; height: 200%;
+    text-align: center; color: #f2f2f2; font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .top, .ftop { top: 0; border-radius: 16px 16px 0 0; }
+  .top span, .ftop span { top: 0; }
+  .bottom, .fbot { bottom: 0; border-radius: 0 0 16px 16px; background: #151515; }
+  .bottom span, .fbot span { top: -100%; }
+  .ftop {
+    z-index: 3;
+    -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%;
+  }
+  .fbot {
+    z-index: 2;
+    -webkit-transform-origin: 50% 0; transform-origin: 50% 0;
+    -webkit-transform: rotateX(90deg); transform: rotateX(90deg);
+  }
+  .go .ftop {
+    -webkit-animation: foldTop 0.3s ease-in both;
+    animation: foldTop 0.3s ease-in both;
+  }
+  .go .fbot {
+    -webkit-animation: foldBot 0.3s ease-out 0.3s both;
+    animation: foldBot 0.3s ease-out 0.3s both;
+  }
+  @-webkit-keyframes foldTop {
+    from { -webkit-transform: rotateX(0deg); }
+    to { -webkit-transform: rotateX(-90deg); }
+  }
+  @keyframes foldTop {
+    from { transform: rotateX(0deg); }
+    to { transform: rotateX(-90deg); }
+  }
+  @-webkit-keyframes foldBot {
+    from { -webkit-transform: rotateX(90deg); }
+    to { -webkit-transform: rotateX(0deg); }
+  }
+  @keyframes foldBot {
+    from { transform: rotateX(90deg); }
+    to { transform: rotateX(0deg); }
+  }
+  .line {
+    position: absolute; left: 0; width: 100%; top: 50%; height: 4px;
+    margin-top: -2px; background: #000; z-index: 5;
+  }
+  #sub {
+    color: #bbb; font-weight: 600; text-align: center; letter-spacing: 2px;
+  }
+  #sub b { color: #ffb000; margin-right: 14px; }
 </style>
 </head>
-<body class="t0">
+<body>
 <div id="wrap">
-  <div id="grid"></div>
-  <div id="dots"></div>
+  <div id="cards"><div class="card" id="h"></div><div class="card" id="m"></div></div>
+  <div id="sub"></div>
 </div>
-
 <script>
 (function () {
-  var ROWS = [
-    "ITLISASTIME",
-    "ACQUARTERDC",
-    "TWENTYFIVEX",
-    "HALFBTENFTO",
-    "PASTERUNINE",
-    "ONESIXTHREE",
-    "FOURFIVETWO",
-    "EIGHTELEVEN",
-    "SEVENTWELVE",
-    "TENSEOCLOCK"
-  ];
+  var DOW = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+  var MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  var cardsEl = document.getElementById("cards");
+  var subEl = document.getElementById("sub");
+  var use24 = false;
+  try { use24 = window.localStorage.getItem("flip-24h") === "1"; } catch (e) {}
 
-  // word key: [row, startColumn, length]
-  var WORDS = {
-    IT: [0, 0, 2],
-    IS: [0, 3, 2],
-    A: [1, 0, 1],
-    QUARTER: [1, 2, 7],
-    TWENTY: [2, 0, 6],
-    MFIVE: [2, 6, 4],
-    HALF: [3, 0, 4],
-    MTEN: [3, 5, 3],
-    TO: [3, 9, 2],
-    PAST: [4, 0, 4],
-    NINE: [4, 7, 4],
-    ONE: [5, 0, 3],
-    SIX: [5, 3, 3],
-    THREE: [5, 6, 5],
-    FOUR: [6, 0, 4],
-    FIVE: [6, 4, 4],
-    TWO: [6, 8, 3],
-    EIGHT: [7, 0, 5],
-    ELEVEN: [7, 5, 6],
-    SEVEN: [8, 0, 5],
-    TWELVE: [8, 5, 6],
-    TEN: [9, 0, 3],
-    OCLOCK: [9, 5, 6]
-  };
-
-  var HOUR_WORDS = [null, "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX",
-                    "SEVEN", "EIGHT", "NINE", "TEN", "ELEVEN", "TWELVE"];
-
-  var MINUTE_WORDS = [
-    [],
-    ["MFIVE", "PAST"],
-    ["MTEN", "PAST"],
-    ["A", "QUARTER", "PAST"],
-    ["TWENTY", "PAST"],
-    ["TWENTY", "MFIVE", "PAST"],
-    ["HALF", "PAST"],
-    ["TWENTY", "MFIVE", "TO"],
-    ["TWENTY", "TO"],
-    ["A", "QUARTER", "TO"],
-    ["MTEN", "TO"],
-    ["MFIVE", "TO"]
-  ];
-
-  var THEME_COUNT = 4;
-
-  var gridEl = document.getElementById("grid");
-  var dotsEl = document.getElementById("dots");
-  var wrapEl = document.getElementById("wrap");
-
-  var cells = [];
-  var rowEls = [];
-  var dotEls = [];
-  var litCells = [];
-  var lastKey = "";
-  var theme = 0;
-
-  function buildGrid() {
-    var r, c, rowEl, cellEl, rowCells;
-    for (r = 0; r < ROWS.length; r++) {
-      rowEl = document.createElement("div");
-      rowEl.className = "row";
-      rowCells = [];
-      for (c = 0; c < ROWS[r].length; c++) {
-        cellEl = document.createElement("div");
-        cellEl.className = "cell";
-        cellEl.appendChild(document.createTextNode(ROWS[r].charAt(c)));
-        rowEl.appendChild(cellEl);
-        rowCells.push(cellEl);
-      }
-      gridEl.appendChild(rowEl);
-      rowEls.push(rowEl);
-      cells.push(rowCells);
-    }
-    var i, d;
-    for (i = 0; i < 4; i++) {
-      d = document.createElement("div");
-      d.className = "dot";
-      dotsEl.appendChild(d);
-      dotEls.push(d);
-    }
+  function build(id) {
+    var el = document.getElementById(id);
+    el.innerHTML =
+      '<div class="half top"><span></span></div>' +
+      '<div class="half bottom"><span></span></div>' +
+      '<div class="flap ftop"><span></span></div>' +
+      '<div class="flap fbot"><span></span></div>' +
+      '<div class="line"></div>';
+    var sp = el.getElementsByTagName("span");
+    return { el: el, top: sp[0], bottom: sp[1], ftop: sp[2], fbot: sp[3],
+             value: null, timer: null };
   }
+  function txt(span, v) {
+    if (span.firstChild) { span.firstChild.nodeValue = v; }
+    else { span.appendChild(document.createTextNode(v)); }
+  }
+  function settle(c) {
+    if (c.timer) { window.clearTimeout(c.timer); c.timer = null; }
+    c.el.className = "card";
+    txt(c.bottom, c.value);
+    txt(c.ftop, c.value);
+  }
+  function setCard(c, v) {
+    if (c.value === v) { return; }
+    if (c.value === null) {
+      c.value = v;
+      txt(c.top, v); txt(c.bottom, v); txt(c.ftop, v); txt(c.fbot, v);
+      return;
+    }
+    settle(c);
+    var old = c.value;
+    c.value = v;
+    txt(c.top, v);
+    txt(c.ftop, old);
+    txt(c.fbot, v);
+    txt(c.bottom, old);
+    void c.el.offsetWidth;
+    c.el.className = "card go";
+    c.timer = window.setTimeout(function () { settle(c); }, 700);
+  }
+
+  var hc = build("h"), mc = build("m");
 
   function layout() {
-    var w = window.innerWidth;
-    var h = window.innerHeight;
-    var cellH = Math.floor((h * 0.88) / 11.4);
-    var cellW = Math.floor((w * 0.94) / 11);
-    if (cellW > cellH * 1.6) {
-      cellW = Math.floor(cellH * 1.6);
-    }
-    var fontSize = Math.floor(cellH * 0.78);
-    if (fontSize > cellW * 0.95) {
-      fontSize = Math.floor(cellW * 0.95);
-    }
-    var r, c, el;
-    for (r = 0; r < cells.length; r++) {
-      for (c = 0; c < cells[r].length; c++) {
-        el = cells[r][c];
-        el.style.width = cellW + "px";
-        el.style.height = cellH + "px";
-        el.style.fontSize = fontSize + "px";
-        el.style.lineHeight = cellH + "px";
+    var w = window.innerWidth, h = window.innerHeight;
+    var ch = Math.floor(Math.min(h * 0.6, w * 0.46));
+    var cw = Math.floor(Math.min(w * 0.45, ch * 1.2));
+    var gap = Math.floor(cw * 0.06);
+    var cards = [hc, mc], i, c;
+    for (i = 0; i < 2; i++) {
+      c = cards[i];
+      c.el.style.width = cw + "px";
+      c.el.style.height = ch + "px";
+      c.el.style.marginLeft = (i ? gap : 0) + "px";
+      var spans = [c.top, c.bottom, c.ftop, c.fbot], k;
+      for (k = 0; k < 4; k++) {
+        spans[k].style.fontSize = Math.floor(ch * 0.78) + "px";
+        spans[k].style.lineHeight = ch + "px";
       }
     }
-    var dotSize = Math.max(8, Math.floor(cellH * 0.3));
-    dotsEl.style.marginTop = Math.floor(cellH * 0.45) + "px";
-    var i;
-    for (i = 0; i < dotEls.length; i++) {
-      dotEls[i].style.width = dotSize + "px";
-      dotEls[i].style.height = dotSize + "px";
-      dotEls[i].style.margin = "0 " + Math.floor(dotSize * 0.7) + "px";
-    }
+    subEl.style.fontSize = Math.floor(ch * 0.12) + "px";
+    subEl.style.marginTop = Math.floor(ch * 0.1) + "px";
   }
 
-  function wordsFor(date) {
-    var h = date.getHours();
-    var m = date.getMinutes();
-    var block = Math.floor(m / 5);
-    var words = ["IT", "IS"];
-    var hourNum = h;
-    var i;
-
-    if (block >= 7) {
-      hourNum = h + 1;
-    }
-    hourNum = hourNum % 12;
-    if (hourNum === 0) {
-      hourNum = 12;
-    }
-
-    var extra = MINUTE_WORDS[block];
-    for (i = 0; i < extra.length; i++) {
-      words.push(extra[i]);
-    }
-    words.push(HOUR_WORDS[hourNum]);
-    if (block === 0) {
-      words.push("OCLOCK");
-    }
-    return words;
-  }
-
-  function render(date) {
-    var i, j, spec, cell;
-
-    for (i = 0; i < litCells.length; i++) {
-      litCells[i].className = "cell";
-    }
-    litCells = [];
-
-    var words = wordsFor(date);
-    for (i = 0; i < words.length; i++) {
-      spec = WORDS[words[i]];
-      for (j = 0; j < spec[2]; j++) {
-        cell = cells[spec[0]][spec[1] + j];
-        cell.className = "cell lit";
-        litCells.push(cell);
-      }
-    }
-
-    var extraDots = date.getMinutes() % 5;
-    for (i = 0; i < dotEls.length; i++) {
-      dotEls[i].className = i < extraDots ? "dot lit" : "dot";
-    }
-
-    var hr = date.getHours();
-    if (hr >= 22 || hr < 6) {
-      wrapEl.className = "night";
-    } else {
-      wrapEl.className = "";
-    }
-  }
-
+  var lastMin = -1;
   function tick() {
     var now = new Date();
-    var key = now.getHours() + ":" + now.getMinutes();
-    if (key !== lastKey) {
-      lastKey = key;
-      render(now);
+    var key = now.getHours() * 60 + now.getMinutes();
+    var h = now.getHours(), ap = h >= 12 ? "PM" : "AM";
+    if (key === lastMin) { return; }
+    lastMin = key;
+    if (!use24) { h = h % 12; if (h === 0) { h = 12; } }
+    setCard(hc, use24 && h < 10 ? "0" + h : String(h));
+    var m = now.getMinutes();
+    setCard(mc, m < 10 ? "0" + m : String(m));
+    subEl.innerHTML = "";
+    if (!use24) {
+      var b = document.createElement("b");
+      b.appendChild(document.createTextNode(ap));
+      subEl.appendChild(b);
     }
+    subEl.appendChild(document.createTextNode(
+      DOW[now.getDay()] + "  " + MON[now.getMonth()] + " " + now.getDate()));
   }
-
-  function applyTheme() {
-    document.body.className = "t" + theme;
-    try {
-      window.localStorage.setItem("wordclock-theme", String(theme));
-    } catch (e) {}
-  }
-
-  function loadTheme() {
-    try {
-      var saved = parseInt(window.localStorage.getItem("wordclock-theme"), 10);
-      if (!isNaN(saved) && saved >= 0 && saved < THEME_COUNT) {
-        theme = saved;
-      }
-    } catch (e) {}
-    document.body.className = "t" + theme;
-  }
-
-  function relayout() {
-    layout();
-    window.setTimeout(layout, 300);
-  }
-
-  buildGrid();
-  loadTheme();
-  layout();
-  tick();
-
-  window.setInterval(tick, 1000);
-  window.addEventListener("resize", relayout, false);
-  window.addEventListener("orientationchange", relayout, false);
 
   document.body.addEventListener("click", function () {
-    theme = (theme + 1) % THEME_COUNT;
-    applyTheme();
+    use24 = !use24;
+    try { window.localStorage.setItem("flip-24h", use24 ? "1" : "0"); } catch (e) {}
+    hc.value = null; lastMin = -1;
+    tick();
   }, false);
+
+  layout();
+  tick();
+  window.setInterval(tick, 1000);
+  window.addEventListener("resize", function () { layout(); window.setTimeout(layout, 300); }, false);
+  window.addEventListener("orientationchange", function () { layout(); window.setTimeout(layout, 300); }, false);
 })();
 </script>
 </body>
