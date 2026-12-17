@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Word Clock</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Word Clock">
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    -webkit-text-size-adjust: none;
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    cursor: pointer;
+  }
+
+  #wrap {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+    -webkit-transition: opacity 1s;
+    transition: opacity 1s;
+    opacity: 1;
+  }
+
+  #wrap.night { opacity: 0.5; }
+
+  .row {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: row;
+    flex-direction: row;
+  }
+
+  .cell {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 700;
+    color: #2e2e2e;
+    -webkit-transition: color 0.6s;
+    transition: color 0.6s;
+  }
+
+  #dots {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: row;
+    flex-direction: row;
+    -webkit-justify-content: center;
+    justify-content: center;
+  }
+
+  .dot {
+    background: #2e2e2e;
+    border-radius: 50%;
+    -webkit-transition: background 0.6s;
+    transition: background 0.6s;
+  }
+
+  /* Color themes: tap the screen to cycle */
+  body.t0 .cell.lit, body.t0 .dot.lit { color: #ffffff; background-color: transparent; }
+  body.t0 .dot.lit { background: #ffffff; }
+  body.t1 .cell.lit { color: #ffb000; }
+  body.t1 .dot.lit { background: #ffb000; }
+  body.t2 .cell.lit { color: #33ff66; }
+  body.t2 .dot.lit { background: #33ff66; }
+  body.t3 .cell.lit { color: #4dc3ff; }
+  body.t3 .dot.lit { background: #4dc3ff; }
+</style>
+</head>
+<body class="t0">
+<div id="wrap">
+  <div id="grid"></div>
+  <div id="dots"></div>
+</div>
+
+<script>
+(function () {
+  var ROWS = [
+    "ITLISASTIME",
+    "ACQUARTERDC",
+    "TWENTYFIVEX",
+    "HALFBTENFTO",
+    "PASTERUNINE",
+    "ONESIXTHREE",
+    "FOURFIVETWO",
+    "EIGHTELEVEN",
+    "SEVENTWELVE",
+    "TENSEOCLOCK"
+  ];
+
+  // word key: [row, startColumn, length]
+  var WORDS = {
+    IT: [0, 0, 2],
+    IS: [0, 3, 2],
+    A: [1, 0, 1],
+    QUARTER: [1, 2, 7],
+    TWENTY: [2, 0, 6],
+    MFIVE: [2, 6, 4],
+    HALF: [3, 0, 4],
+    MTEN: [3, 5, 3],
+    TO: [3, 9, 2],
+    PAST: [4, 0, 4],
+    NINE: [4, 7, 4],
+    ONE: [5, 0, 3],
+    SIX: [5, 3, 3],
+    THREE: [5, 6, 5],
+    FOUR: [6, 0, 4],
+    FIVE: [6, 4, 4],
+    TWO: [6, 8, 3],
+    EIGHT: [7, 0, 5],
+    ELEVEN: [7, 5, 6],
+    SEVEN: [8, 0, 5],
+    TWELVE: [8, 5, 6],
+    TEN: [9, 0, 3],
+    OCLOCK: [9, 5, 6]
+  };
+
+  var HOUR_WORDS = [null, "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX",
+                    "SEVEN", "EIGHT", "NINE", "TEN", "ELEVEN", "TWELVE"];
+
+  var MINUTE_WORDS = [
+    [],
+    ["MFIVE", "PAST"],
+    ["MTEN", "PAST"],
+    ["A", "QUARTER", "PAST"],
+    ["TWENTY", "PAST"],
+    ["TWENTY", "MFIVE", "PAST"],
+    ["HALF", "PAST"],
+    ["TWENTY", "MFIVE", "TO"],
+    ["TWENTY", "TO"],
+    ["A", "QUARTER", "TO"],
+    ["MTEN", "TO"],
+    ["MFIVE", "TO"]
+  ];
+
+  var THEME_COUNT = 4;
+
+  var gridEl = document.getElementById("grid");
+  var dotsEl = document.getElementById("dots");
+  var wrapEl = document.getElementById("wrap");
+
+  var cells = [];
+  var rowEls = [];
+  var dotEls = [];
+  var litCells = [];
+  var lastKey = "";
+  var theme = 0;
+
+  function buildGrid() {
+    var r, c, rowEl, cellEl, rowCells;
+    for (r = 0; r < ROWS.length; r++) {
+      rowEl = document.createElement("div");
+      rowEl.className = "row";
+      rowCells = [];
+      for (c = 0; c < ROWS[r].length; c++) {
+        cellEl = document.createElement("div");
+        cellEl.className = "cell";
+        cellEl.appendChild(document.createTextNode(ROWS[r].charAt(c)));
+        rowEl.appendChild(cellEl);
+        rowCells.push(cellEl);
+      }
+      gridEl.appendChild(rowEl);
+      rowEls.push(rowEl);
+      cells.push(rowCells);
+    }
+    var i, d;
+    for (i = 0; i < 4; i++) {
+      d = document.createElement("div");
+      d.className = "dot";
+      dotsEl.appendChild(d);
+      dotEls.push(d);
+    }
+  }
+
+  function layout() {
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    var cellH = Math.floor((h * 0.88) / 11.4);
+    var cellW = Math.floor((w * 0.94) / 11);
+    if (cellW > cellH * 1.6) {
+      cellW = Math.floor(cellH * 1.6);
+    }
+    var fontSize = Math.floor(cellH * 0.78);
+    if (fontSize > cellW * 0.95) {
+      fontSize = Math.floor(cellW * 0.95);
+    }
+    var r, c, el;
+    for (r = 0; r < cells.length; r++) {
+      for (c = 0; c < cells[r].length; c++) {
+        el = cells[r][c];
+        el.style.width = cellW + "px";
+        el.style.height = cellH + "px";
+        el.style.fontSize = fontSize + "px";
+        el.style.lineHeight = cellH + "px";
+      }
+    }
+    var dotSize = Math.max(8, Math.floor(cellH * 0.3));
+    dotsEl.style.marginTop = Math.floor(cellH * 0.45) + "px";
+    var i;
+    for (i = 0; i < dotEls.length; i++) {
+      dotEls[i].style.width = dotSize + "px";
+      dotEls[i].style.height = dotSize + "px";
+      dotEls[i].style.margin = "0 " + Math.floor(dotSize * 0.7) + "px";
+    }
+  }
+
+  function wordsFor(date) {
+    var h = date.getHours();
+    var m = date.getMinutes();
+    var block = Math.floor(m / 5);
+    var words = ["IT", "IS"];
+    var hourNum = h;
+    var i;
+
+    if (block >= 7) {
+      hourNum = h + 1;
+    }
+    hourNum = hourNum % 12;
+    if (hourNum === 0) {
+      hourNum = 12;
+    }
+
+    var extra = MINUTE_WORDS[block];
+    for (i = 0; i < extra.length; i++) {
+      words.push(extra[i]);
+    }
+    words.push(HOUR_WORDS[hourNum]);
+    if (block === 0) {
+      words.push("OCLOCK");
+    }
+    return words;
+  }
+
+  function render(date) {
+    var i, j, spec, cell;
+
+    for (i = 0; i < litCells.length; i++) {
+      litCells[i].className = "cell";
+    }
+    litCells = [];
+
+    var words = wordsFor(date);
+    for (i = 0; i < words.length; i++) {
+      spec = WORDS[words[i]];
+      for (j = 0; j < spec[2]; j++) {
+        cell = cells[spec[0]][spec[1] + j];
+        cell.className = "cell lit";
+        litCells.push(cell);
+      }
+    }
+
+    var extraDots = date.getMinutes() % 5;
+    for (i = 0; i < dotEls.length; i++) {
+      dotEls[i].className = i < extraDots ? "dot lit" : "dot";
+    }
+
+    var hr = date.getHours();
+    if (hr >= 22 || hr < 6) {
+      wrapEl.className = "night";
+    } else {
+      wrapEl.className = "";
+    }
+  }
+
+  function tick() {
+    var now = new Date();
+    var key = now.getHours() + ":" + now.getMinutes();
+    if (key !== lastKey) {
+      lastKey = key;
+      render(now);
+    }
+  }
+
+  function applyTheme() {
+    document.body.className = "t" + theme;
+    try {
+      window.localStorage.setItem("wordclock-theme", String(theme));
+    } catch (e) {}
+  }
+
+  function loadTheme() {
+    try {
+      var saved = parseInt(window.localStorage.getItem("wordclock-theme"), 10);
+      if (!isNaN(saved) && saved >= 0 && saved < THEME_COUNT) {
+        theme = saved;
+      }
+    } catch (e) {}
+    document.body.className = "t" + theme;
+  }
+
+  function relayout() {
+    layout();
+    window.setTimeout(layout, 300);
+  }
+
+  buildGrid();
+  loadTheme();
+  layout();
+  tick();
+
+  window.setInterval(tick, 1000);
+  window.addEventListener("resize", relayout, false);
+  window.addEventListener("orientationchange", relayout, false);
+
+  document.body.addEventListener("click", function () {
+    theme = (theme + 1) % THEME_COUNT;
+    applyTheme();
+  }, false);
+})();
+</script>
+</body>
+</html>
