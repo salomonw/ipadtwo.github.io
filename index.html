@@ -10,9 +10,9 @@
 <style>
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    background: #0e0d0b; overflow: hidden;
-    font-family: Didot, "Bodoni 72", "Bodoni MT", "Hoefler Text", Georgia, serif;
-    color: #f0e6d2;
+    background: #f4eee2; overflow: hidden;
+    font-family: "Avenir Next", Avenir, Futura, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #181818;
     -webkit-user-select: none; user-select: none;
     -webkit-touch-callout: none;
     -webkit-tap-highlight-color: rgba(0,0,0,0);
@@ -20,6 +20,67 @@
   }
   body.dark { background: #000; }
 
+  /* ---------- background shapes ---------- */
+  #bg {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden;
+    opacity: 1;
+    -webkit-transition: opacity 3s; transition: opacity 3s;
+  }
+  body.dark #bg { opacity: 0; }
+  body.dark #bg div, body.dark #bg svg {
+    -webkit-animation-play-state: paused; animation-play-state: paused;
+  }
+  #bg .s { position: absolute; }
+  .s1 {
+    width: 36vmin; height: 36vmin; border-radius: 50%; background: #ff6a4a;
+    top: -9vmin; right: -7vmin;
+    -webkit-animation: drift 11s ease-in-out infinite alternate;
+    animation: drift 11s ease-in-out infinite alternate;
+  }
+  .s2 {
+    width: 44vmin; height: 22vmin; background: #63d6aa;
+    border-radius: 22vmin 22vmin 0 0; bottom: -1vmin; left: 3vmin;
+    -webkit-animation: drift 13s ease-in-out infinite alternate-reverse;
+    animation: drift 13s ease-in-out infinite alternate-reverse;
+  }
+  .s3 {
+    width: 0; height: 0; bottom: 4vmin; right: 5vmin;
+    border-left: 13vmin solid transparent; border-right: 13vmin solid transparent;
+    border-bottom: 22vmin solid #3350ff;
+    -webkit-animation: tilt 9s ease-in-out infinite alternate;
+    animation: tilt 9s ease-in-out infinite alternate;
+  }
+  .s4 {
+    width: 17vmin; height: 17vmin; border-radius: 50%;
+    border: 3.6vmin solid #ff93bd; top: 5vmin; left: 4vmin;
+    -webkit-animation: pulse 7s ease-in-out infinite alternate;
+    animation: pulse 7s ease-in-out infinite alternate;
+  }
+  .s5 {
+    width: 17vmin; height: 13vmin; top: 46vh; right: 1vmin;
+    background-image: -webkit-radial-gradient(#181818 24%, rgba(24,24,24,0) 27%);
+    background-image: radial-gradient(#181818 24%, rgba(24,24,24,0) 27%);
+    -webkit-background-size: 2.6vmin 2.6vmin; background-size: 2.6vmin 2.6vmin;
+    opacity: 0.85;
+  }
+  .s6 {
+    width: 19vmin; height: 5vmin; bottom: 27vmin; left: 3vmin;
+    -webkit-animation: sway 8s ease-in-out infinite alternate;
+    animation: sway 8s ease-in-out infinite alternate;
+  }
+  @media (orientation: portrait) {
+    .s5 { top: 7vh; right: auto; left: 36vmin; width: 20vmin; height: 11vmin; }
+  }
+  @-webkit-keyframes drift { from { -webkit-transform: translateY(-1.6vmin); } to { -webkit-transform: translateY(1.6vmin); } }
+  @keyframes drift { from { transform: translateY(-1.6vmin); } to { transform: translateY(1.6vmin); } }
+  @-webkit-keyframes tilt { from { -webkit-transform: rotate(-9deg); } to { -webkit-transform: rotate(9deg); } }
+  @keyframes tilt { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+  @-webkit-keyframes pulse { from { -webkit-transform: scale(0.94); } to { -webkit-transform: scale(1.1); } }
+  @keyframes pulse { from { transform: scale(0.94); } to { transform: scale(1.1); } }
+  @-webkit-keyframes sway { from { -webkit-transform: translateX(-1.5vmin); } to { -webkit-transform: translateX(1.5vmin); } }
+  @keyframes sway { from { transform: translateX(-1.5vmin); } to { transform: translateX(1.5vmin); } }
+
+  /* ---------- stage ---------- */
   #stage {
     position: fixed; top: 0; left: 0; right: 0; bottom: 0;
     display: -webkit-box; display: -webkit-flex; display: flex;
@@ -32,35 +93,46 @@
   body.dark #stage { opacity: 0; }
 
   #date {
-    color: #c8a46a; font-style: italic; letter-spacing: 0.28em;
-    text-transform: uppercase; text-align: center; white-space: nowrap;
-  }
-  #date b { font-style: normal; font-weight: 400; margin-left: 0.9em; color: #f0e6d2; }
-
-  #cards {
     display: -webkit-box; display: -webkit-flex; display: flex;
     -webkit-flex-direction: row; flex-direction: row;
+    -webkit-align-items: center; align-items: center;
+    font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap;
   }
+  .chip {
+    display: block; padding: 0.5em 1.1em; margin: 0 0.35em;
+    border-radius: 2em; border: 0.2em solid #181818;
+  }
+  .chip.ink { background: #181818; color: #f4eee2; }
+  .chip.outl { background: transparent; }
+  .chip.dot { background: #ff93bd; padding: 0.5em 0.85em; }
+
+  #cards { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-flex-direction: row; flex-direction: row; }
   .card { position: relative; -webkit-perspective: 900px; perspective: 900px; }
+  .card:before {
+    content: ""; position: absolute; left: 0.9vmin; top: 0.9vmin; right: -0.9vmin; bottom: -0.9vmin;
+    background: #181818; border-radius: 22px;
+  }
   .half, .flap {
-    position: absolute; left: 0; width: 100%; height: 50%;
-    overflow: hidden; background: #1c1a16;
-    -webkit-box-shadow: inset 0 0 0 1px rgba(200,164,106,0.16);
-    box-shadow: inset 0 0 0 1px rgba(200,164,106,0.16);
+    position: absolute; left: 0; width: 100%; height: 50%; overflow: hidden;
     -webkit-backface-visibility: hidden; backface-visibility: hidden;
   }
   .half span, .flap span {
     position: absolute; left: 0; width: 100%; height: 200%;
-    text-align: center; color: #f0e6d2; font-weight: 400;
+    text-align: center; font-weight: 900; letter-spacing: -0.04em;
   }
-  .top, .ftop { top: 0; border-radius: 6px 6px 0 0; }
+  .top, .ftop { top: 0; border-radius: 22px 22px 0 0; }
   .top span, .ftop span { top: 0; }
-  .bottom, .fbot { bottom: 0; border-radius: 0 0 6px 6px; background: #151310; }
+  .bottom, .fbot { bottom: 0; border-radius: 0 0 22px 22px; }
   .bottom span, .fbot span { top: -100%; }
+  #h .top, #h .ftop, #h .flap, #h .half { background: #ffc93c; }
+  #h .bottom, #h .fbot { background: #f2b61f; }
+  #h span { color: #181818; }
+  #m .top, #m .ftop, #m .flap, #m .half { background: #3350ff; }
+  #m .bottom, #m .fbot { background: #2640e6; }
+  #m span { color: #f4eee2; }
   .ftop { z-index: 3; -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%; }
   .fbot {
-    z-index: 2;
-    -webkit-transform-origin: 50% 0; transform-origin: 50% 0;
+    z-index: 2; -webkit-transform-origin: 50% 0; transform-origin: 50% 0;
     -webkit-transform: rotateX(90deg); transform: rotateX(90deg);
   }
   .go .ftop { -webkit-animation: foldTop 0.3s ease-in both; animation: foldTop 0.3s ease-in both; }
@@ -70,63 +142,71 @@
   @-webkit-keyframes foldBot { from { -webkit-transform: rotateX(90deg); } to { -webkit-transform: rotateX(0deg); } }
   @keyframes foldBot { from { transform: rotateX(90deg); } to { transform: rotateX(0deg); } }
   .line {
-    position: absolute; left: 0; width: 100%; top: 50%; height: 3px;
-    margin-top: -1px; background: #000; z-index: 5;
+    position: absolute; left: 0; width: 100%; top: 50%; height: 4px;
+    margin-top: -2px; background: #181818; z-index: 5;
   }
 
-  #rule {
-    display: -webkit-box; display: -webkit-flex; display: flex;
-    -webkit-flex-direction: row; flex-direction: row;
-    -webkit-align-items: center; align-items: center;
-  }
-  #rule i { display: block; height: 1px; background: rgba(200,164,106,0.45); }
-  #rule u {
-    display: block; width: 9px; height: 9px; margin: 0 16px;
-    border: 1px solid #c8a46a;
-    -webkit-transform: rotate(45deg); transform: rotate(45deg);
-  }
-
+  /* ---------- weather sticker ---------- */
   #wx {
     display: -webkit-box; display: -webkit-flex; display: flex;
     -webkit-flex-direction: row; flex-direction: row;
     -webkit-align-items: center; align-items: center;
-    -webkit-justify-content: center; justify-content: center;
+    background: #63d6aa;
+    -webkit-box-shadow: 0.9vmin 0.9vmin 0 #181818; box-shadow: 0.9vmin 0.9vmin 0 #181818;
     opacity: 0;
     -webkit-transition: opacity 2s; transition: opacity 2s;
   }
   #wx.on { opacity: 1; }
-  .wicon { color: #c8a46a; }
   .wicon svg { display: block; width: 100%; height: 100%; }
-  .wtemp { color: #f0e6d2; }
-  .wtext, .wsun { border-left: 1px solid rgba(200,164,106,0.35); }
-  .wdesc { font-style: italic; color: #f0e6d2; }
-  .wrange { color: #c8a46a; letter-spacing: 0.06em; }
-  .wpop, .wsun { color: #9a907c; }
-  .wsun b { display: block; font-weight: 400; color: #c8a46a; letter-spacing: 0.2em; text-transform: uppercase; }
+  .wtemp { font-weight: 900; letter-spacing: -0.04em; }
+  .wtext, .wsun { border-left: 0.2em solid #181818; }
+  .wdesc { font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; }
+  .wrange { font-weight: 700; }
+  .wpop { font-weight: 600; opacity: 0.8; }
+  .wsun { font-weight: 700; }
+  .wsun b { display: block; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; }
 
+  /* ---------- message sticker ---------- */
   #msg {
     display: -webkit-box; display: -webkit-flex; display: flex;
-    -webkit-flex-direction: row; flex-direction: row;
-    -webkit-align-items: center; align-items: center;
-    -webkit-justify-content: center; justify-content: center;
+    -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
     opacity: 0;
-    -webkit-transition: opacity 4s; transition: opacity 4s;
+    -webkit-transform: scale(0.4) rotate(-14deg); transform: scale(0.4) rotate(-14deg);
+    -webkit-transition: opacity 0.5s, -webkit-transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: opacity 0.5s, transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  #msg.on { opacity: 1; }
-  #msg i { display: block; height: 1px; background: #c8a46a; -webkit-box-flex: 0; }
-  #msg span { color: #c8a46a; font-style: italic; white-space: nowrap; }
-  #msg.on span { -webkit-animation: breathe 5s ease-in-out infinite; animation: breathe 5s ease-in-out infinite; }
-  @-webkit-keyframes breathe { 0% { opacity: 0.7; } 50% { opacity: 1; } 100% { opacity: 0.7; } }
-  @keyframes breathe { 0% { opacity: 0.7; } 50% { opacity: 1; } 100% { opacity: 0.7; } }
+  #msg.on { opacity: 1; -webkit-transform: scale(1) rotate(0deg); transform: scale(1) rotate(0deg); }
+  .stick {
+    display: -webkit-box; display: -webkit-flex; display: flex;
+    -webkit-align-items: center; align-items: center;
+    background: #ff93bd; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap;
+    -webkit-box-shadow: 0.9vmin 0.9vmin 0 #181818; box-shadow: 0.9vmin 0.9vmin 0 #181818;
+    -webkit-transform: rotate(-2.5deg); transform: rotate(-2.5deg);
+  }
+  #msg.on .stick { -webkit-animation: wiggle 3.2s ease-in-out infinite alternate; animation: wiggle 3.2s ease-in-out infinite alternate; }
+  @-webkit-keyframes wiggle { from { -webkit-transform: rotate(-3.2deg) translateY(0); } to { -webkit-transform: rotate(-1deg) translateY(-0.5vmin); } }
+  @keyframes wiggle { from { transform: rotate(-3.2deg) translateY(0); } to { transform: rotate(-1deg) translateY(-0.5vmin); } }
+  .stick svg { display: block; -webkit-flex-shrink: 0; flex-shrink: 0; }
 </style>
 </head>
 <body>
+<div id="bg">
+  <div class="s s1"></div>
+  <div class="s s2"></div>
+  <div class="s s3"></div>
+  <div class="s s4"></div>
+  <div class="s s5"></div>
+  <svg class="s s6" viewBox="0 0 120 32" fill="none" stroke="#181818" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 Q 14 2 24 16 T 44 16 T 64 16 T 84 16 T 104 16 T 116 16"/></svg>
+</div>
 <div id="stage">
   <div id="date"></div>
   <div id="cards"><div class="card" id="h"></div><div class="card" id="m"></div></div>
-  <div id="rule"><i></i><u></u><i></i></div>
   <div id="wx"></div>
-  <div id="msg"><i></i><span></span><i></i></div>
+  <div id="msg"><div class="stick">
+    <svg viewBox="0 0 24 24"><polygon points="12,1 14.4,8 21.5,5.6 17.6,11.8 23,16.2 16,16.6 15,23 12,17.4 9,23 8,16.6 1,16.2 6.4,11.8 2.5,5.6 9.6,8" fill="#ffc93c" stroke="#181818" stroke-width="1.3" stroke-linejoin="round"/></svg>
+    <span></span>
+    <svg viewBox="0 0 24 24"><polygon points="12,1 14.4,8 21.5,5.6 17.6,11.8 23,16.2 16,16.6 15,23 12,17.4 9,23 8,16.6 1,16.2 6.4,11.8 2.5,5.6 9.6,8" fill="#ffc93c" stroke="#181818" stroke-width="1.3" stroke-linejoin="round"/></svg>
+  </div></div>
 </div>
 
 <script>
@@ -136,19 +216,18 @@
   // ------------------------------------------------------------------
   var OPEN_HOUR = 8;            // screen goes live at 8:00 AM
   var CLOSE_HOUR = 18;          // screen goes black at 6:00 PM
-  var MSG_HOUR = 16;            // message appears at 4:30 PM ...
+  var MSG_HOUR = 16;            // message appears at 4:30 PM
   var MSG_MINUTE = 30;
   var MSG_TEXT = "Diana, go home!";
   var MSG_WEEKDAYS_ONLY = true; // no message on Saturday / Sunday
   var BLACK_ON_WEEKENDS = false; // true = black all day Saturday and Sunday
   var LAT = 38.9072, LON = -77.0369;   // Washington, DC
   var WX_REFRESH_MINUTES = 30;
-  // Preview any moment: frame-clock.html?t=16:45  or  ?t=12:00&d=6 (d: 0=Sun..6=Sat)
+  // Preview any moment: frame-clock-modern.html?t=16:45  or  ?t=12:00&d=6 (d: 0=Sun..6=Sat)
   // ------------------------------------------------------------------
 
   var DOW = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-  var MON = ["January", "February", "March", "April", "May", "June", "July",
-             "August", "September", "October", "November", "December"];
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   // ---------- time (with optional preview override) ----------
   var offset = 0;
@@ -158,21 +237,17 @@
     tgt.setHours(parseInt(mt[1], 10), parseInt(mt[2], 10), 0, 0);
     offset = tgt.getTime() - new Date().getTime();
     var md = /[?&]d=([0-6])/.exec(window.location.search);
-    if (md) {
-      offset += (parseInt(md[1], 10) - tgt.getDay()) * 86400000;
-    }
+    if (md) { offset += (parseInt(md[1], 10) - tgt.getDay()) * 86400000; }
   }
   function now() { return new Date(new Date().getTime() + offset); }
 
   var els = {
-    stage: document.getElementById("stage"),
     date: document.getElementById("date"),
-    cards: document.getElementById("cards"),
-    rule: document.getElementById("rule"),
     wx: document.getElementById("wx"),
     msg: document.getElementById("msg")
   };
-  var msgSpan = els.msg.getElementsByTagName("span")[0];
+  var stick = els.msg.getElementsByTagName("div")[0];
+  var msgSpan = stick.getElementsByTagName("span")[0];
   msgSpan.appendChild(document.createTextNode(MSG_TEXT));
 
   // ---------- flip cards ----------
@@ -216,16 +291,18 @@
   var hc = build("h"), mc = build("m");
 
   // ---------- weather ----------
-  var SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round">';
-  var CLOUD = '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>';
+  var INK = "#181818";
+  var SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="' + INK + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">';
+  var CLOUD = 'M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z';
+  var RAYS = '<path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>';
   var ICONS = {
-    sun: SVG_OPEN + '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>',
-    partly: SVG_OPEN + '<circle cx="8" cy="8" r="3.2"/><path d="M8 1.2v1.6M2.2 3.2l1.1 1.1M1.2 8h1.6M13.8 3.2l-1.1 1.1"/><path fill="#0e0d0b" d="M19.5 12.5h-1A6 6 0 1 0 11.5 21h8a4 4 0 0 0 0-8.5z"/></svg>',
-    cloud: SVG_OPEN + CLOUD + '</svg>',
-    fog: SVG_OPEN + '<path d="M3 8h18M5 12h14M3 16h18M7 20h10"/></svg>',
-    rain: SVG_OPEN + '<path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/><path d="M8 19v2M8 13v2M16 19v2M16 13v2M12 21v2M12 15v2"/></svg>',
-    snow: SVG_OPEN + '<path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25"/><path d="M8 16h.01M8 20h.01M12 18h.01M12 22h.01M16 16h.01M16 20h.01" stroke-width="1.6"/></svg>',
-    storm: SVG_OPEN + '<path d="M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 9"/><path d="M13 11l-4 6h6l-4 6"/></svg>'
+    sun: SVG_OPEN + RAYS + '<circle cx="12" cy="12" r="5.2" fill="#ffc93c"/></svg>',
+    partly: SVG_OPEN + '<path d="M8.5 1.5v1.6M2.4 4l1.2 1.2M1.4 9.5H3M14.6 4l-1.2 1.2"/><circle cx="8.5" cy="9" r="3.8" fill="#ffc93c"/><path fill="#fff" d="M19.5 12.5h-1A6 6 0 1 0 11.5 21h8a4 4 0 0 0 0-8.5z"/></svg>',
+    cloud: SVG_OPEN + '<path fill="#fff" d="' + CLOUD + '"/></svg>',
+    fog: SVG_OPEN + '<path stroke-width="2" d="M3 7h18M5 12h14M3 17h18M7 21.5h10"/></svg>',
+    rain: SVG_OPEN + '<path fill="#fff" transform="translate(0 -3)" d="' + CLOUD + '"/><path stroke="#3350ff" stroke-width="2" d="M8 19l-1 3M13 19l-1 3M18 19l-1 3"/></svg>',
+    snow: SVG_OPEN + '<path fill="#fff" transform="translate(0 -3)" d="' + CLOUD + '"/><g fill="' + INK + '" stroke="none"><circle cx="8" cy="19" r="1.2"/><circle cx="13" cy="19" r="1.2"/><circle cx="18" cy="19" r="1.2"/><circle cx="10.5" cy="22.4" r="1.2"/><circle cx="15.5" cy="22.4" r="1.2"/></g></svg>',
+    storm: SVG_OPEN + '<path fill="#fff" transform="translate(0 -3)" d="' + CLOUD + '"/><polygon fill="#ffc93c" points="14,13.5 8.5,20.5 12.2,20.5 10.5,24 16.5,16.5 12.8,16.5"/></svg>'
   };
 
   function describe(code) {
@@ -255,21 +332,18 @@
   }
 
   var wxData = null;
-  var wxDivs = null;
 
   function renderWeather() {
     if (!wxData) { els.wx.className = ""; return; }
     var d = describe(wxData.code);
-    var html =
+    els.wx.innerHTML =
       '<div class="wicon">' + ICONS[d[1]] + '</div>' +
       '<div class="wtemp">' + Math.round(wxData.cur) + '&deg;</div>' +
       '<div class="wtext"><div class="wdesc">' + d[0] + '</div>' +
-      '<div class="wrange">High ' + Math.round(wxData.hi) + '&deg; &nbsp;&middot;&nbsp; Low ' + Math.round(wxData.lo) + '&deg;</div>' +
-      (wxData.pop >= 10 ? '<div class="wpop">' + Math.round(wxData.pop) + '% chance of precipitation</div>' : '') +
+      '<div class="wrange">High ' + Math.round(wxData.hi) + '&deg; / Low ' + Math.round(wxData.lo) + '&deg;</div>' +
+      (wxData.pop >= 10 ? '<div class="wpop">' + Math.round(wxData.pop) + '% chance of precip</div>' : '') +
       '</div>' +
       (wxData.sunset ? '<div class="wsun"><b>Sunset</b>' + fmtSunset(wxData.sunset) + '</div>' : '');
-    els.wx.innerHTML = html;
-    wxDivs = null;
     layout();
     els.wx.className = "on";
   }
@@ -313,64 +387,57 @@
   }
 
   // ---------- layout ----------
-  var ch = 0;
+  function px(el, prop, v) { el.style[prop] = Math.floor(v) + "px"; }
   function layout() {
     var w = window.innerWidth, h = window.innerHeight, i, k;
-    ch = Math.floor(Math.min(h * 0.4, w * 0.33));
-    var cw = Math.floor(Math.min(w * 0.36, ch * 1.08));
-    var gap = Math.floor(cw * 0.045);
+    var ch = Math.floor(Math.min(h * 0.36, w * 0.29));
+    var cw = Math.floor(Math.min(w * 0.36, ch * 1.12));
+    var gap = Math.floor(cw * 0.07);
     var cards = [hc, mc], c;
     for (i = 0; i < 2; i++) {
       c = cards[i];
-      c.el.style.width = cw + "px";
-      c.el.style.height = ch + "px";
+      px(c.el, "width", cw); px(c.el, "height", ch);
       c.el.style.marginLeft = (i ? gap : 0) + "px";
       for (k = 0; k < 4; k++) {
         c.spans[k].style.fontSize = Math.floor(ch * 0.8) + "px";
-        c.spans[k].style.lineHeight = Math.floor(ch * 1.02) + "px";
+        c.spans[k].style.lineHeight = Math.floor(ch * 1.0) + "px";
       }
     }
-    var total = cw * 2 + gap;
-    els.date.style.fontSize = Math.floor(ch * 0.075) + "px";
-    els.date.style.marginBottom = Math.floor(ch * 0.1) + "px";
+    els.date.style.fontSize = Math.floor(ch * 0.062) + "px";
+    px(els.date, "marginBottom", ch * 0.13);
 
-    els.rule.style.marginTop = Math.floor(ch * 0.12) + "px";
-    els.rule.style.marginBottom = Math.floor(ch * 0.1) + "px";
-    var bars = els.rule.getElementsByTagName("i");
-    bars[0].style.width = Math.floor(total * 0.3) + "px";
-    bars[1].style.width = Math.floor(total * 0.3) + "px";
-
-    var wi = els.wx.getElementsByTagName("div");
+    px(els.wx, "marginTop", ch * 0.16);
+    px(els.wx, "paddingTop", ch * 0.07); px(els.wx, "paddingBottom", ch * 0.07);
+    px(els.wx, "paddingLeft", ch * 0.14); px(els.wx, "paddingRight", ch * 0.14);
+    px(els.wx, "borderRadius", ch * 0.18);
     var icon = els.wx.querySelector(".wicon");
     if (icon) {
-      var isz = Math.floor(ch * 0.36);
-      icon.style.width = isz + "px"; icon.style.height = isz + "px";
-      icon.style.marginRight = Math.floor(ch * 0.1) + "px";
+      px(icon, "width", ch * 0.3); px(icon, "height", ch * 0.3);
+      px(icon, "marginRight", ch * 0.08);
       var t = els.wx.querySelector(".wtemp");
-      t.style.fontSize = Math.floor(ch * 0.26) + "px";
-      t.style.marginRight = Math.floor(ch * 0.13) + "px";
+      t.style.fontSize = Math.floor(ch * 0.25) + "px";
+      px(t, "marginRight", ch * 0.11);
       var tx = els.wx.querySelector(".wtext");
-      tx.style.paddingLeft = Math.floor(ch * 0.13) + "px";
-      tx.style.fontSize = Math.floor(ch * 0.075) + "px";
-      tx.style.lineHeight = "1.45";
+      px(tx, "paddingLeft", ch * 0.11);
+      tx.style.fontSize = Math.floor(ch * 0.066) + "px";
+      tx.style.lineHeight = "1.4";
       var sn = els.wx.querySelector(".wsun");
       if (sn) {
-        sn.style.marginLeft = Math.floor(ch * 0.13) + "px";
-        sn.style.paddingLeft = Math.floor(ch * 0.13) + "px";
-        sn.style.fontSize = Math.floor(ch * 0.07) + "px";
-        sn.style.lineHeight = "1.6";
-        var sb = sn.getElementsByTagName("b")[0];
-        sb.style.fontSize = Math.floor(ch * 0.055) + "px";
+        px(sn, "marginLeft", ch * 0.11); px(sn, "paddingLeft", ch * 0.11);
+        sn.style.fontSize = Math.floor(ch * 0.062) + "px";
+        sn.style.lineHeight = "1.5";
       }
     }
 
-    els.msg.style.marginTop = Math.floor(ch * 0.14) + "px";
-    msgSpan.style.fontSize = Math.floor(ch * 0.2) + "px";
-    var mb = els.msg.getElementsByTagName("i");
-    mb[0].style.width = Math.floor(ch * 0.4) + "px";
-    mb[1].style.width = Math.floor(ch * 0.4) + "px";
-    mb[0].style.marginRight = Math.floor(ch * 0.12) + "px";
-    mb[1].style.marginLeft = Math.floor(ch * 0.12) + "px";
+    px(els.msg, "marginTop", ch * 0.2);
+    stick.style.fontSize = Math.floor(ch * 0.17) + "px";
+    stick.style.padding = "0.2em 0.6em 0.26em 0.5em";
+    stick.style.borderRadius = "0.5em";
+    var stars = stick.getElementsByTagName("svg");
+    for (k = 0; k < 2; k++) {
+      stars[k].style.width = "0.95em"; stars[k].style.height = "0.95em";
+    }
+    stars[0].style.marginRight = "0.3em"; stars[1].style.marginLeft = "0.3em";
   }
 
   // ---------- schedule + tick ----------
@@ -406,8 +473,10 @@
       h = h % 12; if (h === 0) { h = 12; }
       setCard(hc, String(h));
       setCard(mc, m < 10 ? "0" + m : String(m));
-      els.date.innerHTML = DOW[d.getDay()] + " &nbsp;&middot;&nbsp; " + MON[d.getMonth()] + " " + d.getDate() +
-        "<b>" + ap + "</b>";
+      els.date.innerHTML =
+        '<span class="chip ink">' + DOW[d.getDay()] + '</span>' +
+        '<span class="chip outl">' + MON[d.getMonth()] + ' ' + d.getDate() + '</span>' +
+        '<span class="chip dot">' + ap + '</span>';
     }
     if (!dark && new Date().getTime() - lastWx > WX_REFRESH_MINUTES * 60000) {
       lastWx = new Date().getTime();
